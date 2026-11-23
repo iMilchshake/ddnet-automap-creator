@@ -5,12 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## [1.0.0] - 2026-11-23
+
+The first stable release. From now on, automappers you save will keep opening in future versions. However, some bugs and missing features are still to be expected.
 
 ### Added
 
 - Rules can have an empty or any center, so the tile goes into empty spots or into both. Right-click the center sets it to empty, left-click switches between solid and any.
-- Rules can have a neighborhood larger than 3×3, with rows and columns added on any side.
+- Rules can have a neighborhood larger than 3x3, with rows and columns added on any side.
 - Groups can have rotated and flipped copies and their own neighborhood, like single tile rules. Parts of a group can be empty.
 - Groups can have any shape. Shift+drag adds tiles to the selected group, Ctrl+drag removes them.
 - Append the rulesets of another automapper file to the current one (ruleset ⏷ menu).
