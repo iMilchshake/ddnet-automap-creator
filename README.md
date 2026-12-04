@@ -10,6 +10,7 @@ However, some special edge-cases or more complex rules might not be supported ye
 In future versions i might support more rules, but hide them in some "advanced" mode, so the tool remains easy to use for regular users.
 
 Interested? You dont need to install anything, just check out the [web tool](https://imilchshake.github.io/ddnet-automap-creator/).
+Want to try the newest features before they are released? Use the [preview build](https://imilchshake.github.io/ddnet-automap-creator/preview/).
 
 ## Building
 

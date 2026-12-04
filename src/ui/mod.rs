@@ -1,4 +1,5 @@
 mod app;
+mod changelog_view;
 mod code_frame;
 mod discard;
 mod export;

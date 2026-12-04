@@ -118,7 +118,6 @@ impl DragEdit {
 
 #[derive(Debug, Clone, Copy, Default)]
 pub struct GridResponse {
-    pub hovered: Option<usize>,
     pub clicked: Option<usize>,
     pub secondary_clicked: Option<usize>,
     pub drag_started: Option<usize>,
@@ -225,7 +224,6 @@ pub fn show(ui: &mut egui::Ui, view: GridView<'_>) -> GridResponse {
 
     if view.group_editing {
         return GridResponse {
-            hovered,
             clicked: hovered.filter(|_| response.clicked()),
             secondary_clicked: hovered.filter(|_| response.secondary_clicked()),
             drag_started: pointed.filter(|_| response.drag_started()),
@@ -234,7 +232,6 @@ pub fn show(ui: &mut egui::Ui, view: GridView<'_>) -> GridResponse {
     }
 
     GridResponse {
-        hovered,
         clicked: hovered.filter(|_| released_by(&response, PointerButton::Primary)),
         secondary_clicked: hovered.filter(|_| released_by(&response, PointerButton::Secondary)),
         ..GridResponse::default()

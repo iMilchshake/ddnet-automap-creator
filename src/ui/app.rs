@@ -19,6 +19,7 @@ use crate::model::rule_sets::RuleSets;
 use crate::model::tile::{AIR_TILE, TileRule};
 use crate::preview::{CustomShape, PlacedTile, Sample, placing_rule};
 use crate::tileset::{self, Tileset};
+use crate::ui::changelog_view::show_preview_build_label;
 use crate::ui::code_frame::code_chip;
 use crate::ui::discard::{self, DiscardDecision, Leaving};
 use crate::ui::export::{self, ExportContext, ExportRequest};
@@ -312,7 +313,6 @@ pub struct AutomapperApp {
     define_groups: bool,
     drag_anchor: Option<usize>,
     peeking: bool,
-    hovered_tile: Option<usize>,
     export_open: bool,
     export_selection: Vec<bool>,
     embed_blueprint: bool,
@@ -355,7 +355,6 @@ impl Default for AutomapperApp {
             define_groups: false,
             drag_anchor: None,
             peeking: false,
-            hovered_tile: None,
             export_open: false,
             export_selection: Vec::new(),
             embed_blueprint: true,
@@ -433,7 +432,6 @@ impl AutomapperApp {
                 self.show_picking(ctx, panel.response.rect);
             }
             View::Preview => {
-                self.hovered_tile = None;
                 egui::CentralPanel::default().show(ui, |ui| self.show_preview(ui));
             }
             View::Split => {
@@ -1026,7 +1024,6 @@ impl AutomapperApp {
         self.inspector = Inspector::Empty;
         self.clipboard = None;
         self.drag_anchor = None;
-        self.hovered_tile = None;
         self.preview = PreviewResult::Waiting;
         self.preview_source = None;
         self.view = View::Split;
@@ -1072,9 +1069,7 @@ impl AutomapperApp {
                 self.status.show(ui);
 
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if let Some(index) = self.hovered_tile {
-                        ui.weak(format!("Tile {index}"));
-                    }
+                    show_preview_build_label(ui);
                 });
             });
         });
@@ -1284,7 +1279,6 @@ impl AutomapperApp {
         self.rule_sets.select(index);
         self.inspector = Inspector::Empty;
         self.drag_anchor = None;
-        self.hovered_tile = None;
     }
 
     fn remove_active_rule_set(&mut self) {
@@ -1292,7 +1286,6 @@ impl AutomapperApp {
         if self.rule_sets.remove(index) {
             self.inspector = Inspector::Empty;
             self.drag_anchor = None;
-            self.hovered_tile = None;
         }
     }
 
@@ -1414,8 +1407,6 @@ impl AutomapperApp {
     }
 
     fn handle_grid(&mut self, ctx: &Context, response: GridResponse) {
-        self.hovered_tile = response.hovered;
-
         if !matches!(self.workspace, Workspace::Ready(_)) {
             return;
         }

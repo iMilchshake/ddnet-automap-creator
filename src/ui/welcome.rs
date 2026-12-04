@@ -1,8 +1,10 @@
 use egui::{
-    Align, Button, ColorImage, Context, Frame, Id, Image, Layout, Margin, RichText, ScrollArea,
-    Stroke, TextureHandle, TextureOptions, Ui, Vec2,
+    Align, Button, Color32, ColorImage, Context, Frame, Id, Image, Layout, Margin, RichText,
+    ScrollArea, Stroke, TextureHandle, TextureOptions, Ui, Vec2,
 };
 
+use crate::changelog::{self, Release};
+use crate::ui::changelog_view::{RELEASES, show_release_body};
 use crate::ui::{APP_NAME, centered_top_space, remember_height};
 
 const ICON_BYTES: &[u8] = include_bytes!("../../assets/ddnet-automap-creator.ico");
@@ -15,15 +17,20 @@ const WELCOME_ID: &str = "welcome";
 const TITLE_SIZE: f32 = 32.0;
 const BLOCK_GAP: f32 = 20.0;
 const DISCLAIMER_GAP: f32 = 40.0;
-const DISCLAIMER_FILL_OPACITY: f32 = 0.08;
-const DISCLAIMER_CORNER_RADIUS: u8 = 6;
-const DISCLAIMER_MARGIN: Margin = Margin::symmetric(14, 10);
+const BOX_FILL_OPACITY: f32 = 0.08;
+const BOX_CORNER_RADIUS: u8 = 6;
+const BOX_MARGIN: Margin = Margin::symmetric(14, 10);
+const PREVIEW_MAX_HEIGHT: f32 = 400.0;
+const PREVIEW_SCROLL_ID: &str = "welcome_preview_scroll";
 const OPEN_BUTTON_SIZE: Vec2 = Vec2::new(240.0, 40.0);
 const OPEN_BUTTON_TEXT_SIZE: f32 = 16.0;
-const DISCLAIMER_STROKE_WIDTH: f32 = 1.0;
+const BOX_STROKE_WIDTH: f32 = 1.0;
 
 const OPEN_LABEL: &str = "Open tileset image…";
 const FIRST_STEPS_LABEL: &str = "New here? Read the first steps";
+const PREVIEW_HEADING: &str = "Preview build";
+const PREVIEW_TEXT: &str =
+    "This is a (potentially unstable) preview of new features, which still require testing.";
 const DISCLAIMER: &str = "This is the first stable release. Some bugs and missing features are still to be expected, so please report them.";
 
 pub enum WelcomeAction {
@@ -69,7 +76,10 @@ fn show_column(ui: &mut Ui, open_shortcut: &str) -> Option<WelcomeAction> {
             .clicked()
             .then_some(WelcomeAction::OpenFirstSteps);
         ui.add_space(DISCLAIMER_GAP);
-        show_disclaimer(ui);
+        match changelog::unreleased(&RELEASES) {
+            Some(release) => show_preview_box(ui, release),
+            None => show_disclaimer(ui),
+        }
 
         open.or(first_steps)
     })
@@ -111,13 +121,36 @@ fn show_open_button(ui: &mut Ui, open_shortcut: &str) -> Option<WelcomeAction> {
 
 fn show_disclaimer(ui: &mut Ui) {
     let warn = ui.visuals().warn_fg_color;
+    show_box(ui, warn, |ui| {
+        ui.label(DISCLAIMER);
+    });
+}
+
+fn show_preview_box(ui: &mut Ui, release: &Release) {
+    let accent = ui.visuals().hyperlink_color;
+    show_box(ui, accent, |ui| {
+        ui.label(RichText::new(PREVIEW_HEADING).heading());
+        ui.label(PREVIEW_TEXT);
+        ScrollArea::vertical()
+            .id_salt(PREVIEW_SCROLL_ID)
+            .max_height(PREVIEW_MAX_HEIGHT)
+            .min_scrolled_height(PREVIEW_MAX_HEIGHT)
+            .show(ui, |ui| {
+                ui.with_layout(Layout::top_down(Align::Min), |ui| {
+                    show_release_body(ui, release);
+                });
+            });
+    });
+}
+
+fn show_box(ui: &mut Ui, color: Color32, add_contents: impl FnOnce(&mut Ui)) {
     Frame::new()
-        .fill(warn.gamma_multiply(DISCLAIMER_FILL_OPACITY))
-        .stroke(Stroke::new(DISCLAIMER_STROKE_WIDTH, warn))
-        .corner_radius(DISCLAIMER_CORNER_RADIUS)
-        .inner_margin(DISCLAIMER_MARGIN)
+        .fill(color.gamma_multiply(BOX_FILL_OPACITY))
+        .stroke(Stroke::new(BOX_STROKE_WIDTH, color))
+        .corner_radius(BOX_CORNER_RADIUS)
+        .inner_margin(BOX_MARGIN)
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
-            ui.label(DISCLAIMER);
+            add_contents(ui);
         });
 }

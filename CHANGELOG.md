@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Middle-click sets a neighborhood cell to Any.
+- New tab in the Help window now shows the full changelog.
+- The welcome screen lists pending changes for preview build.
 
 ### Changed
 

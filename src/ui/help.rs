@@ -1,9 +1,10 @@
-use egui::{Context, Id, KeyboardShortcut, ScrollArea, Ui, vec2};
+use egui::{Context, Id, KeyboardShortcut, RichText, ScrollArea, Ui, vec2};
 
 use crate::ui::app::{
     export_shortcut, open_automapper_shortcut, open_image_shortcut, redo_alt_shortcut,
     redo_shortcut, save_automapper_shortcut, undo_shortcut,
 };
+use crate::ui::changelog_view::{RELEASES, show_release_body};
 use crate::ui::code_frame::{code_block, code_chip};
 use crate::ui::modal_header::{self, ModalHeader, TitleAlign, Tone};
 use crate::ui::modal_section::{self, paragraph_gap, show_section};
@@ -27,6 +28,7 @@ const SAVE_PLACEHOLDER: &str = "{save}";
 const GETTING_STARTED_TAB: &str = "Getting started";
 const CONCEPTS_TAB: &str = "Concepts";
 const KEYBINDS_TAB: &str = "Keybinds";
+const CHANGELOG_TAB: &str = "Changelog";
 const ABOUT_TAB: &str = "About";
 
 const ABOUT_HEADING: &str = concat!(env!("CARGO_PKG_NAME"), " v", env!("CARGO_PKG_VERSION"));
@@ -202,14 +204,16 @@ enum Tab {
     GettingStarted,
     Concepts,
     Keybinds,
+    Changelog,
     About,
 }
 
 impl Tab {
-    const ALL: [Self; 4] = [
+    const ALL: [Self; 5] = [
         Self::GettingStarted,
         Self::Concepts,
         Self::Keybinds,
+        Self::Changelog,
         Self::About,
     ];
 
@@ -218,6 +222,7 @@ impl Tab {
             Self::GettingStarted => GETTING_STARTED_TAB,
             Self::Concepts => CONCEPTS_TAB,
             Self::Keybinds => KEYBINDS_TAB,
+            Self::Changelog => CHANGELOG_TAB,
             Self::About => ABOUT_TAB,
         }
     }
@@ -272,7 +277,20 @@ fn show_tab(ui: &mut Ui, tab: Tab) {
         Tab::GettingStarted => show_getting_started(ui),
         Tab::Concepts => show_concepts(ui),
         Tab::Keybinds => show_keybinds(ui),
+        Tab::Changelog => show_changelog(ui),
         Tab::About => show_about(ui),
+    }
+}
+
+fn show_changelog(ui: &mut Ui) {
+    for release in RELEASES.iter() {
+        paragraph_gap(ui);
+        let heading = match &release.date {
+            Some(date) => format!("{} ({date})", release.title),
+            None => release.title.clone(),
+        };
+        ui.label(RichText::new(heading).heading());
+        show_release_body(ui, release);
     }
 }
 

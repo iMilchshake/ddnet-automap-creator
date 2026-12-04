@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod blueprint;
+mod changelog;
 mod export;
 mod file_filter;
 mod file_picker;

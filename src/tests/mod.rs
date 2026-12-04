@@ -1,4 +1,5 @@
 mod blueprint;
+mod changelog;
 mod file_filter;
 mod group;
 mod history;

@@ -2,9 +2,11 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 const SOURCE_DIR: &str = "vendor/rpp";
+const GIT_STATE: [&str; 3] = ["HEAD", "refs", "packed-refs"];
 
 fn main() {
     println!("cargo::rerun-if-changed={SOURCE_DIR}");
+    emit_git_hash();
 
     if std::env::var("CARGO_CFG_TARGET_ARCH").as_deref() == Ok("wasm32") {
         return;
@@ -49,4 +51,34 @@ fn run(command: &mut Command) {
         .unwrap_or_else(|error| panic!("could not run {program:?}: {error}, is cmake installed?"));
 
     assert!(status.success(), "{program:?} failed while building rpp");
+}
+
+fn git_path(name: &str) -> Option<PathBuf> {
+    let output = Command::new("git")
+        .args(["rev-parse", "--git-path", name])
+        .output()
+        .ok()?;
+    output
+        .status
+        .success()
+        .then(|| PathBuf::from(String::from_utf8_lossy(&output.stdout).trim()))
+}
+
+fn emit_git_hash() {
+    GIT_STATE
+        .iter()
+        .filter_map(|name| git_path(name))
+        .filter(|path| path.exists())
+        .for_each(|path| println!("cargo::rerun-if-changed={}", path.display()));
+
+    let output = Command::new("git")
+        .args(["rev-parse", "--short", "HEAD"])
+        .output();
+    match output {
+        Ok(output) if output.status.success() => {
+            let hash = String::from_utf8_lossy(&output.stdout);
+            println!("cargo::rustc-env=GIT_HASH={}", hash.trim());
+        }
+        _ => println!("cargo::warning=no git hash found, preview builds show none"),
+    }
 }
