@@ -3,6 +3,7 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
@@ -25,6 +26,8 @@ jobs:
       - name: Check out the repository and the pinned rpp
         uses: actions/checkout@v4
         with:
+          ref: main
+          fetch-depth: 0
           submodules: recursive
 
       - uses: dtolnay/rust-toolchain@stable
@@ -62,13 +65,24 @@ jobs:
           path: ~/.cache/trunk
           key: trunk-v0.21.14-${{ hashFiles('Cargo.lock') }}
 
-      - name: Build against the sub-path Pages serves from
-        run: trunk build --release --public-url "/${GITHUB_REPOSITORY#*/}/"
+      - name: Build main as the preview under /preview/
+        run: trunk build --release --dist site/preview --public-url "/${GITHUB_REPOSITORY#*/}/preview/"
+
+      - name: Check out the latest release tag
+        run: |
+          git checkout "$(git tag --list 'v*' --sort=-v:refname | head -n 1)"
+          git submodule update --init --recursive
+
+      - name: Build the latest release at the root
+        run: trunk build --release --dist site/release --public-url "/${GITHUB_REPOSITORY#*/}/"
+
+      - name: Put the preview inside the release site
+        run: mv site/preview site/release/preview
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: site/release
 
       - id: deployment
         uses: actions/deploy-pages@v4
