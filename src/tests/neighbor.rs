@@ -31,15 +31,23 @@ fn rpp_names_are_unique() {
 }
 
 #[test]
-fn toggling_solid_moves_empty_to_full_and_swaps_full_with_any() {
-    assert_eq!(NeighborState::Empty.toggled_solid(), NeighborState::Full);
-    assert_eq!(NeighborState::Full.toggled_solid(), NeighborState::Any);
-    assert_eq!(NeighborState::Any.toggled_solid(), NeighborState::Full);
+fn more_solid_steps_from_empty_over_any_to_full_and_stays_there() {
+    assert_eq!(NeighborState::Empty.more_solid(), NeighborState::Any);
+    assert_eq!(NeighborState::Any.more_solid(), NeighborState::Full);
+    assert_eq!(NeighborState::Full.more_solid(), NeighborState::Full);
 }
 
 #[test]
-fn toggling_solid_turns_a_tile_requirement_into_full() {
-    assert_eq!(NeighborState::Is(17).toggled_solid(), NeighborState::Full);
+fn more_empty_steps_from_full_over_any_to_empty_and_stays_there() {
+    assert_eq!(NeighborState::Full.more_empty(), NeighborState::Any);
+    assert_eq!(NeighborState::Any.more_empty(), NeighborState::Empty);
+    assert_eq!(NeighborState::Empty.more_empty(), NeighborState::Empty);
+}
+
+#[test]
+fn a_tile_requirement_counts_as_full() {
+    assert_eq!(NeighborState::Is(17).more_solid(), NeighborState::Full);
+    assert_eq!(NeighborState::Is(17).more_empty(), NeighborState::Any);
 }
 
 #[test]

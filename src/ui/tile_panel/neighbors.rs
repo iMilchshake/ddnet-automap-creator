@@ -28,8 +28,9 @@ const ROW_TOP_SPACING: f32 = 4.0;
 const OUTLINE_WIDTH: f32 = 2.0;
 const BUTTON_MARGIN: f32 = 1.0;
 
-const CELL_TOOLTIP: &str = "Left-click switches between solid and any.\n\
-                            Right-click sets it to empty.\n\
+const CELL_TOOLTIP: &str = "Left-click makes it more solid: empty, any, solid.\n\
+                            Right-click makes it more empty: solid, any, empty.\n\
+                            Middle-click sets it to any.\n\
                             Keys 1, 2 and 3 set it to empty, solid or any.\n\
                             Ctrl+click picks a specific tile.";
 const CHANCE_TOOLTIP: &str = "Rules with the exact same neighborhood conflict, and only one can be \
@@ -257,6 +258,7 @@ impl TilePanel {
 
         let primary = released_on(ui, &response, rect, PointerButton::Primary);
         let secondary = released_on(ui, &response, rect, PointerButton::Secondary);
+        let middle = released_on(ui, &response, rect, PointerButton::Middle);
         response.on_hover_text(cell_tooltip(current));
 
         if primary && ui.input(|input| input.modifiers.command) {
@@ -264,13 +266,16 @@ impl TilePanel {
             return false;
         }
         if primary {
-            state = state.toggled_solid();
+            state = state.more_solid();
         }
         if secondary {
-            state = NeighborState::Empty;
+            state = state.more_empty();
+        }
+        if middle {
+            state = NeighborState::Any;
         }
 
-        if (primary || secondary || state != current) && self.picking == Some(offset) {
+        if (primary || secondary || middle || state != current) && self.picking == Some(offset) {
             self.picking = None;
         }
         if state == current {
@@ -458,15 +463,16 @@ fn icon_toggle(ui: &Ui, rect: Rect, icon: NeighborState, tooltip: &str, active: 
 
 fn clicked_center(response: &Response, current: RuleCenter) -> Option<RuleCenter> {
     if response.clicked_by(PointerButton::Primary) {
-        return Some(match current {
-            RuleCenter::Full => RuleCenter::Any,
-            RuleCenter::Any | RuleCenter::Empty => RuleCenter::Full,
-        });
+        return Some(current.more_solid());
+    }
+
+    if response.clicked_by(PointerButton::Middle) {
+        return Some(RuleCenter::Any);
     }
 
     response
         .clicked_by(PointerButton::Secondary)
-        .then_some(RuleCenter::Empty)
+        .then(|| current.more_empty())
 }
 
 fn cell_tooltip(state: NeighborState) -> String {

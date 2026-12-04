@@ -7,7 +7,7 @@ use egui::{
     Vec2, pos2,
 };
 
-use crate::model::group::{GroupPreset, TileGroup};
+use crate::model::group::{GroupPreset, SessionColorId, TileGroup};
 use crate::model::project::Project;
 use crate::model::tile::{Chance, TILESET_SIDE};
 use crate::tileset::{TileSlice, Tileset};
@@ -132,8 +132,8 @@ pub fn format_percent(percent: f32) -> String {
     format!("{rounded}%")
 }
 
-pub fn group_color(index: usize) -> Color32 {
-    Hsva::new((index as f32 * HUE_STEP).fract(), 0.6, 0.95, 1.0).into()
+pub fn group_color(id: SessionColorId) -> Color32 {
+    Hsva::new((id.0 as f32 * HUE_STEP).fract(), 0.6, 0.95, 1.0).into()
 }
 
 pub fn show(ui: &mut egui::Ui, view: GridView<'_>) -> GridResponse {
@@ -181,7 +181,7 @@ pub fn show(ui: &mut egui::Ui, view: GridView<'_>) -> GridResponse {
 
     for (index, group) in view.project.groups().iter().enumerate() {
         let look = group_look(&view, index);
-        paint_group(&painter, geometry, group, group_color(index), look);
+        paint_group(&painter, geometry, group, group_color(group.color_id), look);
     }
 
     let edit = DragEdit::of(ui.input(|input| input.modifiers));
@@ -271,11 +271,11 @@ fn show_action_label(ctx: &egui::Context, pointer: Pos2, text: String) {
 }
 
 fn edit_color(edit: DragEdit, view: &GridView<'_>, visuals: &egui::Visuals) -> Option<Color32> {
-    let (selected, _) = selected_group(view)?;
+    let (_, group) = selected_group(view)?;
 
     match edit {
         DragEdit::Create => None,
-        DragEdit::Shape(ShapeEdit::Add) => Some(group_color(selected)),
+        DragEdit::Shape(ShapeEdit::Add) => Some(group_color(group.color_id)),
         DragEdit::Shape(ShapeEdit::Remove) => Some(visuals.error_fg_color),
     }
 }

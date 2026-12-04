@@ -381,7 +381,7 @@ fn load_project(rule_set: &BlueprintRuleSet) -> Result<Project, BlueprintError> 
                 });
             }
         }
-        project.append_group(group);
+        project.add_group(group);
     }
 
     Ok(project)

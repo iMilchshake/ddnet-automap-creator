@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::model::group::TileGroup;
+use crate::model::group::{SessionColorId, TileGroup};
 use crate::model::pool::ChanceMode;
 use crate::model::tile::{AIR_TILE, TileRule, highest_free_tile, referenced_tiles};
 
@@ -98,18 +98,20 @@ impl Project {
         &self.groups
     }
 
-    /// New groups take priority over existing ones, so they go to the front.
-    pub fn add_group(&mut self, group: TileGroup) {
-        self.groups.insert(0, group);
-    }
-
-    /// Keeps the given order, unlike `add_group`, which promotes to the front.
-    pub fn append_group(&mut self, group: TileGroup) {
+    pub fn add_group(&mut self, mut group: TileGroup) {
+        group.color_id = self.next_color_id();
         self.groups.push(group);
     }
 
-    pub fn replace_group(&mut self, index: usize, group: TileGroup) {
+    fn next_color_id(&self) -> SessionColorId {
+        let next = self.groups.iter().map(|group| group.color_id.0 + 1).max();
+
+        SessionColorId(next.unwrap_or_default())
+    }
+
+    pub fn replace_group(&mut self, index: usize, mut group: TileGroup) {
         if let Some(slot) = self.groups.get_mut(index) {
+            group.color_id = slot.color_id;
             *slot = group;
         }
     }

@@ -1648,7 +1648,7 @@ impl AutomapperApp {
 
         self.status.info(ctx, format!("Added group {}", group.name));
         self.rule_sets.active_mut().add_group(group);
-        self.select_group(0);
+        self.select_group(self.rule_sets.active().groups().len() - 1);
     }
 
     fn toggle_deactivated(&mut self, ctx: &Context, tile: usize) {
@@ -1901,7 +1901,7 @@ fn show_group_row(
                 ui.painter().rect_filled(
                     swatch,
                     GROUP_SWATCH_CORNER_RADIUS,
-                    grid::group_color(index),
+                    grid::group_color(group.color_id),
                 );
 
                 let name_area = ui.available_size();

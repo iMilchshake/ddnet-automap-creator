@@ -52,7 +52,7 @@ const GETTING_STARTED: [(&str, &str); 5] = [
     ("1. Open a tileset", "Open a tileset image / mapres."),
     (
         "2. Define your first rule",
-        "Click a tile in the tileset view. Then in the sidebar, click the 8 cells around it to say which neighbors have to be solid (left-click), which have to be empty (right-click) and which can be any.",
+        "Click a tile in the tileset view. Then in the sidebar, click the 8 cells around it to say which neighbors have to be solid (left-click), which have to be empty (right-click) and which can be any (middle-click).",
     ),
     (
         "3. Add copies of the rule",
@@ -89,7 +89,7 @@ const OTHER_CONCEPTS: [(&str, &str); 8] = [
     ),
     (
         "Empty and any center",
-        "Right-click the middle cell of a rule, or use the small buttons that appear in its corner on hover. With an empty center the tile goes into empty spots instead of solid ones, which is relevant for e.g. grass on top of blocks. With an any center it goes into both.",
+        "Right-click the middle cell of a rule twice, or use the small buttons that appear in its corner on hover. With an empty center the tile goes into empty spots instead of solid ones, which is relevant for e.g. grass on top of blocks. With an any center it goes into both.",
     ),
     (
         "Chance and conflicting rules",
@@ -119,14 +119,28 @@ const REDO_ACTION: &str = "Redo";
 const COPY_ACTION: &str = "Copy the selected rule";
 const PASTE_ACTION: &str = "Paste over the selected rule";
 const NEIGHBOR_STATE_ACTION: &str = "Set the neighbor under the mouse to empty, solid or any";
-const MOUSE_ROWS: [(&str, &str); 11] = [
+const MOUSE_ROWS: [(&str, &str); 13] = [
     ("Left-click a tile", "Select it, click again to deselect"),
     ("Right-click a tile", "Deactivate or activate the tile"),
-    ("Left-click a neighbor", "Switch between solid and any"),
-    ("Right-click a neighbor", "Set it to empty"),
+    (
+        "Left-click a neighbor",
+        "Make it more solid: empty, any, solid",
+    ),
+    (
+        "Right-click a neighbor",
+        "Make it more empty: solid, any, empty",
+    ),
+    ("Middle-click a neighbor", "Set it to any"),
     ("Ctrl+click a neighbor", "Pick a specific tile for it"),
-    ("Left-click the center", "Switch between solid and any"),
-    ("Right-click the center", "Set it to empty"),
+    (
+        "Left-click the center",
+        "Make it more solid: empty, any, solid",
+    ),
+    (
+        "Right-click the center",
+        "Make it more empty: solid, any, empty",
+    ),
+    ("Middle-click the center", "Set it to any"),
     (
         "Left / right-click a copy",
         "Turn a rotated or flipped copy on or off",

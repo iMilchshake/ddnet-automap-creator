@@ -96,6 +96,22 @@ pub enum RuleCenter {
 }
 
 impl RuleCenter {
+    pub fn more_solid(self) -> Self {
+        match self {
+            Self::Empty => Self::Any,
+            Self::Any | Self::Full => Self::Full,
+        }
+    }
+
+    pub fn more_empty(self) -> Self {
+        match self {
+            Self::Full => Self::Any,
+            Self::Any | Self::Empty => Self::Empty,
+        }
+    }
+}
+
+impl RuleCenter {
     pub fn centers(self) -> &'static [Center] {
         match self {
             Self::Full => &[Center::Full],

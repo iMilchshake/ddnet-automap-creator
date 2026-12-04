@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Middle-click sets a neighborhood cell to Any.
+
+### Changed
+
+- Improve neighbor cell selection: left click makes the cell "more solid" (empty > any > solid), right click makes it "more empty" (solid > any > empty). This should feel more intuitive to (new) users and still only requires one click to reach any state from the default configuration (all any).
+- New groups are added at the bottom of the list instead of at the top.
+
+### Fixed
+
+- Group colors no longer change when groups are added, removed or reordered.
+
 ## [1.0.0] - 2026-11-23
 
 The first stable release. From now on, automappers you save will keep opening in future versions. However, some bugs and missing features are still to be expected.

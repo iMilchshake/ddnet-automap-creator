@@ -16,10 +16,17 @@ pub enum CellState {
 }
 
 impl CellState {
-    pub fn toggled_solid(self) -> Self {
+    pub fn more_solid(self) -> Self {
         match self {
-            Self::Any | Self::Empty => Self::Full,
+            Self::Empty => Self::Any,
+            Self::Any | Self::Full => Self::Full,
+        }
+    }
+
+    pub fn more_empty(self) -> Self {
+        match self {
             Self::Full => Self::Any,
+            Self::Any | Self::Empty => Self::Empty,
         }
     }
 
@@ -89,8 +96,18 @@ impl GroupPreset {
     }
 }
 
+#[derive(Debug, Clone, Copy, Default, Eq)]
+pub struct SessionColorId(pub usize);
+
+impl PartialEq for SessionColorId {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct TileGroup {
+    pub color_id: SessionColorId,
     pub name: String,
     pub tiles: BTreeSet<usize>,
     pub neighbors: BTreeMap<Cell, CellState>,
@@ -198,6 +215,7 @@ fn rect_size(top_left: usize, bottom_right: usize) -> (usize, usize) {
 impl TileGroup {
     pub fn new(name: String, tiles: BTreeSet<usize>) -> Self {
         let mut group = Self {
+            color_id: SessionColorId::default(),
             name,
             tiles,
             neighbors: BTreeMap::new(),

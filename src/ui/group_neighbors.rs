@@ -10,8 +10,9 @@ const MAX_CELL_SIZE: f32 = 40.0;
 const CELL_GAP: f32 = 2.0;
 const OUTLINE_WIDTH: f32 = 2.0;
 
-const CELL_TOOLTIP: &str = "Left-click switches between solid and any.\n\
-                            Right-click sets it to empty.\n\
+const CELL_TOOLTIP: &str = "Left-click makes it more solid: empty, any, solid.\n\
+                            Right-click makes it more empty: solid, any, empty.\n\
+                            Middle-click sets it to any.\n\
                             Keys 1, 2 and 3 set it to empty, solid or any.";
 
 pub fn show(
@@ -95,10 +96,13 @@ fn edited_state(ui: &Ui, response: &Response, rect: Rect, current: CellState) ->
     let mut state = pressed.filter(|_| response.hovered()).unwrap_or(current);
 
     if released_on(ui, response, rect, PointerButton::Primary) {
-        state = state.toggled_solid();
+        state = state.more_solid();
     }
     if released_on(ui, response, rect, PointerButton::Secondary) {
-        state = CellState::Empty;
+        state = state.more_empty();
+    }
+    if released_on(ui, response, rect, PointerButton::Middle) {
+        state = CellState::Any;
     }
 
     state

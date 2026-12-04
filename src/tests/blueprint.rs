@@ -50,9 +50,9 @@ fn furnished() -> Project {
     project.deactivate(9);
     project.deactivate(32);
 
-    project.append_group(group("bones", 64, GroupPreset::Decorate, 1.0));
-    project.append_group(group("pipes", 100, GroupPreset::Fill, 100.0));
-    project.append_group(group("vines", 150, GroupPreset::OnFloor, 33.5));
+    project.add_group(group("bones", 64, GroupPreset::Decorate, 1.0));
+    project.add_group(group("pipes", 100, GroupPreset::Fill, 100.0));
+    project.add_group(group("vines", 150, GroupPreset::OnFloor, 33.5));
 
     project
 }
@@ -340,7 +340,7 @@ fn a_group_of_any_shape_survives_a_round_trip() {
     let mut l_shape = group("bones", 64, GroupPreset::Fill, 100.0);
     l_shape.set_tiles([65, 81, 82].into_iter().collect());
     let mut project = Project::default();
-    project.append_group(l_shape.clone());
+    project.add_group(l_shape.clone());
 
     assert_eq!(round_trip(&project).groups(), [l_shape]);
 }
@@ -348,7 +348,7 @@ fn a_group_of_any_shape_survives_a_round_trip() {
 #[test]
 fn the_copies_of_a_group_survive_a_round_trip() {
     let mut project = Project::default();
-    project.append_group(TileGroup {
+    project.add_group(TileGroup {
         mods: mods(false, false, true),
         ..group("bones", 64, GroupPreset::Fill, 100.0)
     });
@@ -363,7 +363,7 @@ fn a_custom_neighborhood_survives_a_round_trip() {
     custom.neighbors.insert((0, 4), CellState::Empty);
     custom.neighbors.insert((-1, 3), CellState::Full);
     let mut project = Project::default();
-    project.append_group(custom);
+    project.add_group(custom);
 
     assert_eq!(round_trip(&project), project);
     assert!(written(project).contains(r#""neighbors""#));
@@ -957,7 +957,7 @@ fn a_three_by_three_neighborhood_writes_no_extent() {
 #[test]
 fn a_two_by_two_fill_group_writes_its_full_ring_without_an_extent() {
     let mut project = Project::default();
-    project.append_group(group("bones", 64, GroupPreset::Fill, 100.0));
+    project.add_group(group("bones", 64, GroupPreset::Fill, 100.0));
 
     let text = written(project);
 

@@ -14,10 +14,17 @@ pub enum NeighborState {
 }
 
 impl NeighborState {
-    pub fn toggled_solid(self) -> Self {
+    pub fn more_solid(self) -> Self {
         match self {
-            Self::Empty | Self::Any | Self::Is(_) => Self::Full,
-            Self::Full => Self::Any,
+            Self::Empty => Self::Any,
+            Self::Any | Self::Full | Self::Is(_) => Self::Full,
+        }
+    }
+
+    pub fn more_empty(self) -> Self {
+        match self {
+            Self::Full | Self::Is(_) => Self::Any,
+            Self::Any | Self::Empty => Self::Empty,
         }
     }
 
