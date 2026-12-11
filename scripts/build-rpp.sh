@@ -24,13 +24,17 @@ link_flags="-O3 \
 -sSTACK_OVERFLOW_CHECK=2 \
 --embed-file $source_dir/rules++/base.r@/rpp/base.r"
 
+# rpp relies on <cstdlib> arriving transitively, which emscripten 7's libc++
+# no longer does.
+compile_flags="-include cstdlib"
+
 if [[ ! -f "$source_dir/CMakeLists.txt" ]]; then
     echo "vendor/rpp is empty, run: git submodule update --init" >&2
     exit 1
 fi
 
 revision="$(git -C "$source_dir" rev-parse HEAD)"
-flag_hash="$(printf '%s' "$link_flags" | sha256sum | cut -d' ' -f1)"
+flag_hash="$(printf '%s' "$compile_flags $link_flags" | sha256sum | cut -d' ' -f1)"
 stamp="$out_dir/.stamp"
 expected="$revision $flag_hash"
 
@@ -46,6 +50,7 @@ fi
 
 emcmake cmake -S "$source_dir" -B "$build_dir" \
     -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_CXX_FLAGS="$compile_flags" \
     -DCMAKE_EXE_LINKER_FLAGS="$link_flags"
 cmake --build "$build_dir" -j"$(getconf _NPROCESSORS_ONLN 2> /dev/null || echo 4)"
 
