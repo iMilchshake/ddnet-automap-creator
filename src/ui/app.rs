@@ -16,7 +16,7 @@ use crate::file_saver::FileSaver;
 use crate::model::group::TileGroup;
 use crate::model::pool::{self, Pool};
 use crate::model::rule_sets::RuleSets;
-use crate::model::tile::{AIR_TILE, TileRule};
+use crate::model::tile::{AIR_TILE, TILESET_SIDE, TileRule};
 use crate::preview::{CustomShape, PlacedTile, Sample, placing_rule};
 use crate::tileset::{self, Tileset};
 use crate::ui::changelog_view::show_preview_build_label;
@@ -1055,6 +1055,9 @@ impl AutomapperApp {
         if self.can_deselect(ctx) && ctx.input(|input| input.key_pressed(egui::Key::Escape)) {
             self.inspector = Inspector::Empty;
         }
+        if !self.inspector.is_picking() {
+            self.move_tile_selection(ctx);
+        }
 
         if pressed(ctx, &redo_shortcut()) || pressed(ctx, &redo_alt_shortcut()) {
             self.redo(ctx);
@@ -1431,6 +1434,25 @@ impl AutomapperApp {
 
         if let Some(tile) = response.secondary_clicked {
             self.toggle_deactivated(ctx, tile);
+        }
+    }
+
+    fn move_tile_selection(&mut self, ctx: &Context) {
+        let Some(tile) = self.inspector.tile() else {
+            return;
+        };
+        let Some((column_step, row_step)) = ctx.input(arrow_step) else {
+            return;
+        };
+        let Workspace::Ready(loaded) = &self.workspace else {
+            return;
+        };
+
+        let rule_set = self.rule_sets.active();
+        let target = tiles_in_direction(tile, column_step, row_step)
+            .find(|&next| tile_state(&loaded.tileset, rule_set, next).is_editable());
+        if let Some(target) = target {
+            self.select_tile(target, FIRST_RULE);
         }
     }
 
@@ -1962,6 +1984,37 @@ pub(super) fn redo_shortcut() -> egui::KeyboardShortcut {
 
 pub(super) fn redo_alt_shortcut() -> egui::KeyboardShortcut {
     egui::KeyboardShortcut::new(egui::Modifiers::COMMAND, egui::Key::Y)
+}
+
+fn arrow_step(input: &egui::InputState) -> Option<(isize, isize)> {
+    if !input.modifiers.is_none() {
+        return None;
+    }
+    [
+        (egui::Key::ArrowLeft, (-1, 0)),
+        (egui::Key::ArrowRight, (1, 0)),
+        (egui::Key::ArrowUp, (0, -1)),
+        (egui::Key::ArrowDown, (0, 1)),
+    ]
+    .into_iter()
+    .find(|(key, _)| input.key_pressed(*key))
+    .map(|(_, step)| step)
+}
+
+fn tiles_in_direction(
+    tile: usize,
+    column_step: isize,
+    row_step: isize,
+) -> impl Iterator<Item = usize> {
+    let side = TILESET_SIDE as isize;
+    let (column, row) = (
+        (tile % TILESET_SIDE) as isize,
+        (tile / TILESET_SIDE) as isize,
+    );
+    (1..)
+        .map(move |distance| (column + column_step * distance, row + row_step * distance))
+        .take_while(move |(column, row)| (0..side).contains(column) && (0..side).contains(row))
+        .map(move |(column, row)| (row * side + column) as usize)
 }
 
 fn pressed(ctx: &Context, shortcut: &egui::KeyboardShortcut) -> bool {

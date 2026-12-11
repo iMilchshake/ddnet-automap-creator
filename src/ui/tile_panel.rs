@@ -47,7 +47,11 @@ pub struct CopiedRule {
 
 impl CopiedRule {
     fn paste_tooltip(&self) -> String {
-        format!("Paste rule {} of tile {} (V)", self.index + 1, self.tile)
+        format!(
+            "Paste rule {} of tile {} (Ctrl+V)",
+            self.index + 1,
+            self.tile
+        )
     }
 }
 
@@ -171,7 +175,7 @@ impl TilePanel {
         header_edit.or(edit).or(self.key_edit(ui, context))
     }
 
-    fn key_edit(&self, ui: &Ui, context: &TileContext) -> Option<TileEdit> {
+    fn key_edit(&mut self, ui: &Ui, context: &TileContext) -> Option<TileEdit> {
         let ctx = ui.ctx();
         if ctx.egui_wants_keyboard_input()
             || ctx.memory(|memory| memory.top_modal_layer().is_some())
@@ -179,13 +183,20 @@ impl TilePanel {
             return None;
         }
 
-        let (copy, paste) = ui.input(|input| {
-            let plain = input.modifiers.is_none();
-            (
-                plain && input.key_pressed(egui::Key::C),
-                plain && input.key_pressed(egui::Key::V),
-            )
+        let copy = ui.input(|input| {
+            let copy_event = input
+                .events
+                .iter()
+                .any(|event| matches!(event, egui::Event::Copy));
+            copy_event || input.modifiers.command_only() && input.key_pressed(egui::Key::C)
         });
+        let paste = paste_shortcut(ctx);
+        let delete =
+            ui.input(|input| input.modifiers.command_only() && input.key_pressed(egui::Key::D));
+        if delete && self.has_rule {
+            self.error = None;
+            return Some(TileEdit::Remove(self.index));
+        }
         match (copy && self.has_rule, paste && context.copied.is_some()) {
             (true, _) => Some(TileEdit::Copy(self.index)),
             (_, true) => Some(TileEdit::Paste(self.index)),
@@ -235,4 +246,25 @@ impl TilePanel {
             }
         }
     }
+}
+
+fn paste_shortcut(ctx: &egui::Context) -> bool {
+    let pasted_on_press_id = egui::Id::new("paste_shortcut_pasted_on_press");
+    let pasted_on_press = ctx
+        .data(|data| data.get_temp::<bool>(pasted_on_press_id))
+        .unwrap_or(false);
+    let (pressed, released, command) = ctx.input(|input| {
+        let paste_event = input
+            .events
+            .iter()
+            .any(|event| matches!(event, egui::Event::Paste(_)));
+        let command = input.modifiers.command_only();
+        let pressed = paste_event || command && input.key_pressed(egui::Key::V);
+        (pressed, input.key_released(egui::Key::V), command)
+    });
+
+    let paste_on_release = released && command && !pasted_on_press && !pressed;
+    let waiting_for_release = (pressed || pasted_on_press) && !released;
+    ctx.data_mut(|data| data.insert_temp(pasted_on_press_id, waiting_for_release));
+    pressed || paste_on_release
 }

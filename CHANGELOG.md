@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Middle-click sets a neighborhood cell to Any.
+- Ctrl+D deletes the selected rule.
+- Arrow keys move the tile selection up, down, left and right.
 - New tab in the Help window now shows the full changelog.
 - The welcome screen lists pending changes for preview build.
 
@@ -17,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Improve neighbor cell selection: left click makes the cell "more solid" (empty > any > solid), right click makes it "more empty" (solid > any > empty). This should feel more intuitive to (new) users and still only requires one click to reach any state from the default configuration (all any).
 - New groups are added at the bottom of the list instead of at the top.
+- Copy and paste rules with Ctrl+C and Ctrl+V instead of C and V.
 
 ### Fixed
 

@@ -41,5 +41,15 @@
   <body>
     <div id="loading">Loading…</div>
     <canvas id="app_canvas"></canvas>
+    <script>
+      document.addEventListener(
+        "keydown",
+        (event) => {
+          const command = event.ctrlKey || event.metaKey;
+          if (command && event.key.toLowerCase() === "d") event.preventDefault();
+        },
+        true,
+      );
+    </script>
   </body>
 </html>

@@ -12,12 +12,12 @@ const NO_RULE_LABEL: &str = "No rule";
 const NO_RULE_TOOLTIP: &str = "Edit the neighborhood below to create a rule";
 const ADD_RULE_TOOLTIP: &str = "Add another rule for this tile";
 const MORE_TOOLTIP: &str = "More rule actions";
-const DELETE_TOOLTIP: &str = "Delete this rule";
+const DELETE_TOOLTIP: &str = "Delete this rule (Ctrl+D)";
 const DUPLICATE_LABEL: &str = "Duplicate rule";
 const COPY_LABEL: &str = "Copy rule";
-const COPY_KEY: &str = "C";
+const COPY_KEY: &str = "Ctrl+C";
 const PASTE_LABEL: &str = "Paste rule";
-const PASTE_KEY: &str = "V";
+const PASTE_KEY: &str = "Ctrl+V";
 const NOTHING_COPIED_TOOLTIP: &str = "Nothing copied yet";
 
 impl TilePanel {

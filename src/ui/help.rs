@@ -160,6 +160,8 @@ const MOUSE_ROWS: [(&str, &str); 13] = [
         "Remove the tiles from the selected group",
     ),
 ];
+const MOVE_SELECTION_ACTION: &str = "Select the next tile up, down, left or right";
+const DELETE_RULE_ACTION: &str = "Delete the selected rule";
 const DESELECT_ACTION: &str = "Deselect, back to the overview";
 const SPACE_ACTION: &str = "Show the other view";
 const ZOOM_ACTION: &str = "Zoom";
@@ -382,9 +384,11 @@ fn keybind_sections(ctx: &Context) -> [(&'static str, Vec<(String, &'static str)
             vec![
                 (keys(&[undo_shortcut()]), UNDO_ACTION),
                 (keys(&[redo_shortcut(), redo_alt_shortcut()]), REDO_ACTION),
-                ("C".to_owned(), COPY_ACTION),
-                ("V".to_owned(), PASTE_ACTION),
+                ("Ctrl+C".to_owned(), COPY_ACTION),
+                ("Ctrl+V".to_owned(), PASTE_ACTION),
+                ("Ctrl+D".to_owned(), DELETE_RULE_ACTION),
                 ("1 / 2 / 3".to_owned(), NEIGHBOR_STATE_ACTION),
+                ("Arrow keys".to_owned(), MOVE_SELECTION_ACTION),
                 ("Esc".to_owned(), DESELECT_ACTION),
             ],
         ),
